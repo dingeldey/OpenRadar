@@ -19,6 +19,7 @@ background_color = [ 50, 75, 75 ] # [r, g, b] # Background color for the map
 
 [radar]
 update_interval = 0 # Update interval in seconds
+magvar = 8 # Update interval in seconds
 contact_size = 10 # Size of the track in pixels
 contact_stroke = 2 # Stroke width of the track in pixels
 contact_font_scale = 40 # Font size of the track labels

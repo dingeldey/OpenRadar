@@ -820,6 +820,7 @@ class ImguiUserInterface:
         label_padding = config.app_config.get_int("radar", "contact_label_padding")
         center_point_size = config.app_config.get_float("radar", "center_point_size")
         update_interval = config.app_config.get_float("radar", "update_interval")
+        magvar = config.app_config.get_int("radar", "magvar")
         bullseye_num_rings = config.app_config.get_int("radar", "bullseye_num_rings")
         bullseye_ring_distance = config.app_config.get_int("radar", "bullseye_ring_distance")
 
@@ -845,6 +846,7 @@ class ImguiUserInterface:
 
         imgui.separator()
         create_slider_float("Radar Update Interval", update_interval, 0.0, 5.0, "radar", "update_interval")
+        create_slider_int("Radar magnetic Variation", magvar, -30, 30, "radar", "magvar")
         imgui.separator()
 
         # Refresh render arrays if contact settings changed
@@ -1372,6 +1374,7 @@ class ImguiUserInterface:
         if io.want_capture_mouse:
             return  # Don't show when mouse is over UI
 
+
         # Get current mouse position
         mouse_pos = imgui.get_mouse_pos()
         mouse_world_pos = self.scene.screen_to_world((mouse_pos.x, mouse_pos.y))
@@ -1408,7 +1411,7 @@ class ImguiUserInterface:
             if bullseye_pos == (0, 0):
                 return  # No bullseye available
             reference_pos = bullseye_pos
-            coord_color = imgui.ImVec4(1.0, 1.0, 1.0, 1.0)  # White for bullseye
+            coord_color = imgui.ImVec4(255./255.0, 134./255., 230./255., 1.0)  # White for bullseye
             bg_color = imgui.ImVec4(0.0, 0.0, 0.0, 0.7)  # Dark background
 
         # Calculate polar coordinates relative to reference point
@@ -1417,9 +1420,10 @@ class ImguiUserInterface:
         bearing_deg = world_bearing(reference_pos, mouse_world_pos.to_tuple())
 
         # Format the coordinates (3-digit bearing, range in NM)
-        bearing_str = f"{bearing_deg:03.0f}°"
+        magvar = config.app_config.get_int("radar", "magvar")
+        bearing_str = f"{(bearing_deg+magvar + 360) % 360.:03.0f}°"
         range_str = f"{distance_nm:.0f} NM"
-        coord_text = f"{bearing_str} {range_str}"
+        coord_text = f"{bearing_str} {range_str}\n"
 
         # Create an invisible window positioned next to the cursor
         offset_x, offset_y = 15, -10  # Offset from cursor to avoid blocking view
@@ -1431,7 +1435,7 @@ class ImguiUserInterface:
         max_x = viewport.work_pos.x + viewport.work_size.x - text_size.x - 10
         max_y = viewport.work_pos.y + viewport.work_size.y - text_size.y - 10
 
-        window_pos.x = min(max(window_pos.x, viewport.work_pos.x + 10), max_x)
+        window_pos.x = min(max(window_pos.x, viewport.work_pos.x + 10), max_x) - 1.4 * text_size.x
         window_pos.y = min(max(window_pos.y, viewport.work_pos.y + 10), max_y)
 
         imgui.set_next_window_pos(window_pos)
